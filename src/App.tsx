@@ -1,4 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Settings,
+  X,
+  ShieldAlert,
+  Fingerprint,
+  Timer,
+  Palette,
+  Sun,
+  CheckCircle2,
+} from "lucide-react";
 import { Header } from "./components/Header";
 import { ModeTabs } from "./components/ModeTabs";
 import { QuickPresets, type SecurityPresetId } from "./components/QuickPresets";
@@ -13,6 +23,7 @@ import { RamHistoryDrawer } from "./components/RamHistoryDrawer";
 import { QrCodeModal } from "./components/QrCodeModal";
 import { SplashScreen } from "./components/SplashScreen";
 import { PrivacyFooter } from "./components/PrivacyFooter";
+import { UiLayoutPicker } from "./components/UiLayoutPicker";
 import {
   AutoClearClipboardController,
   createRuntimeClipboardAdapter,
@@ -26,12 +37,18 @@ import {
   setBiometricLockEnabled,
 } from "./lib/biometric";
 import {
+  AUTO_LOCK_OPTIONS,
   autoLockDelayMs,
   getAutoLockMode,
   setAutoLockMode,
 } from "./lib/autolock";
 import { appendRamHistory } from "./lib/ramHistory";
-import { isLightTheme } from "./lib/themes";
+import { THEMES, isLightTheme } from "./lib/themes";
+import {
+  applyUiLayout,
+  loadSavedUiLayout,
+  type UiLayoutId,
+} from "./lib/uiLayout";
 import {
   analyzeCustomSecret,
   generateBip39,
@@ -139,7 +156,9 @@ function loadSavedTheme(): ThemeId {
       saved === "matrix" ||
       saved === "amber" ||
       saved === "ios-light" ||
-      saved === "cyber-light"
+      saved === "cyber-light" ||
+      saved === "liquid-dark" ||
+      saved === "liquid-light"
     ) {
       return saved;
     }
@@ -151,6 +170,8 @@ function loadSavedTheme(): ThemeId {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(loadSavedTheme);
+  const [uiLayout, setUiLayout] = useState<UiLayoutId>(loadSavedUiLayout);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [unlocked, setUnlocked] = useState<boolean>(false);
   const [autoLockedReason, setAutoLockedReason] = useState<boolean>(false);
   const [biometricAvailable, setBiometricAvailable] = useState<boolean>(false);
@@ -237,6 +258,10 @@ export default function App() {
       // Ignore storage errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    applyUiLayout(uiLayout);
+  }, [uiLayout]);
 
   useEffect(() => {
     let active = true;
@@ -636,6 +661,9 @@ export default function App() {
       ) {
         e.preventDefault();
         void handleCopyItem(items[0].value, 0);
+      } else if (e.key === "Escape" && settingsOpen) {
+        e.preventDefault();
+        setSettingsOpen(false);
       } else if (e.key === "Escape" && !isEditable && !qrTarget) {
         e.preventDefault();
         void handlePanicWipe();
@@ -644,7 +672,7 @@ export default function App() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleCopyItem, handlePanicWipe, items, qrTarget, runGeneration, unlocked]);
+  }, [handleCopyItem, handlePanicWipe, items, qrTarget, runGeneration, settingsOpen, unlocked]);
 
   if (!unlocked) {
     return (
@@ -683,6 +711,7 @@ export default function App() {
           historyCount={ramHistory.length}
           historyOpen={historyOpen}
           onToggleHistory={() => setHistoryOpen((v) => !v)}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         {historyOpen && (
@@ -703,9 +732,9 @@ export default function App() {
         )}
 
         <div className="space-y-3">
-          <ModeTabs activeTab={activeTab} onChange={setActiveTab} />
+          <ModeTabs activeTab={activeTab} onChange={setActiveTab} uiLayout={uiLayout} />
           {activeTab !== "analyzer" && activeTab !== "vault" && (
-            <QuickPresets onSelect={handlePreset} />
+            <QuickPresets onSelect={handlePreset} uiLayout={uiLayout} />
           )}
         </div>
 
@@ -753,6 +782,7 @@ export default function App() {
               onShowQr={(value, label, entropyBits) =>
                 setQrTarget({ value, label, entropyBits })
               }
+              uiLayout={uiLayout}
             />
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -815,6 +845,181 @@ export default function App() {
 
         <PrivacyFooter />
       </div>
+
+      {settingsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          onClick={() => setSettingsOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ajustes de CipherGenX"
+        >
+          <div
+            className="cyber-panel max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 shadow-2xl sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{
+                    background: "var(--accent-glow)",
+                    border: "1px solid var(--border-accent)",
+                  }}
+                >
+                  <Settings className="h-4.5 w-4.5" style={{ color: "var(--accent)" }} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold">Ajustes de CipherGenX</h2>
+                  <p className="text-[11px] text-slate-400">
+                    Multi-UI independiente, temas Liquid Glass y seguridad offline
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Cerrar ajustes"
+                className="cyber-elevated flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              {/* Independent Multi-UI Layout Picker */}
+              <UiLayoutPicker value={uiLayout} onChange={setUiLayout} />
+
+              {/* Theme Picker (all 8 themes incl. Liquid Glass Dark & Light) */}
+              <div className="space-y-2.5 border-t border-white/10 pt-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold">
+                  <Palette className="h-4 w-4" style={{ color: "var(--accent)" }} />
+                  Tema de Color (independiente de la Interfaz)
+                </h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {THEMES.map((t) => {
+                    const active = t.id === theme;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTheme(t.id)}
+                        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                          active
+                            ? "border-cyan-400 bg-cyan-500/15"
+                            : "cyber-elevated hover:border-cyan-400/40"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gradient-to-br ${t.swatch}`}
+                        >
+                          {t.isLight && <Sun className="h-3 w-3 text-slate-800" />}
+                        </span>
+                        <span className="truncate">{t.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Security & Clipboard */}
+              <div className="space-y-3 border-t border-white/10 pt-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold">
+                  <ShieldAlert className="h-4 w-4 text-emerald-400" />
+                  Seguridad y Portapapeles
+                </h3>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="cyber-elevated rounded-2xl p-3 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                      <Timer className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+                      Auto-limpieza de portapapeles
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([15, 30, 60] as const).map((ttl) => (
+                        <button
+                          key={ttl}
+                          type="button"
+                          onClick={() => setClipboardTtl(ttl)}
+                          className={`h-9 rounded-xl font-mono text-xs font-bold transition ${
+                            clipboardTtl === ttl
+                              ? "btn-accent-text"
+                              : "border border-white/10 bg-white/5 text-slate-300 hover:text-white"
+                          }`}
+                          style={
+                            clipboardTtl === ttl
+                              ? { backgroundColor: "var(--accent)" }
+                              : undefined
+                          }
+                        >
+                          {ttl}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="cyber-elevated rounded-2xl p-3 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                      <ShieldAlert className="h-3.5 w-3.5 text-emerald-400" />
+                      Auto-bloqueo al minimizar
+                    </div>
+                    <select
+                      aria-label="Auto-bloqueo al minimizar (ajustes)"
+                      value={autoLockMode}
+                      onChange={(e) =>
+                        handleAutoLockModeChange(e.target.value as AutoLockMode)
+                      }
+                      className="h-9 w-full rounded-xl border border-white/10 bg-slate-900/80 px-2.5 text-xs font-semibold text-slate-100 outline-none"
+                    >
+                      {AUTO_LOCK_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {biometricAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleBiometricLock(!biometricLockEnabled)}
+                    className="cyber-elevated flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-xs font-semibold transition hover:border-cyan-400/50"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Fingerprint
+                        className="h-4 w-4"
+                        style={{ color: "var(--accent)" }}
+                      />
+                      Bloqueo biométrico ({biometricLabel})
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        biometricLockEnabled
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : "bg-slate-700/60 text-slate-400"
+                      }`}
+                    >
+                      {biometricLockEnabled ? "ACTIVO" : "INACTIVO"}
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              {/* Sync Badge Footer */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  CipherGenX v1.2.0 · Synced with CipherOne v1.6.0
+                </span>
+                <span className="font-mono text-[10px] text-emerald-200/80">
+                  100% Offline • Zero Telemetry
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <QrCodeModal
         value={qrTarget?.value ?? null}

@@ -8,6 +8,7 @@ import {
   Sun,
   History,
   ShieldAlert,
+  Settings,
 } from "lucide-react";
 import { THEMES } from "../lib/themes";
 import { AUTO_LOCK_OPTIONS } from "../lib/autolock";
@@ -28,6 +29,7 @@ interface HeaderProps {
   historyCount: number;
   historyOpen: boolean;
   onToggleHistory: () => void;
+  onOpenSettings: () => void;
 }
 
 export function Header({
@@ -45,6 +47,7 @@ export function Header({
   historyCount,
   historyOpen,
   onToggleHistory,
+  onOpenSettings,
 }: HeaderProps) {
   return (
     <header className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -75,7 +78,7 @@ export function Header({
                 border: "1px solid var(--border-accent)",
               }}
             >
-              v1.1.2
+              v1.2.0
             </span>
           </div>
           <p className="text-xs text-slate-400">
@@ -184,6 +187,16 @@ export function Header({
         >
           <ShieldOff className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Limpiar RAM</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          title="Ajustes de Interfaz (Multi-UI), Temas y Seguridad"
+          className="cyber-elevated inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+        >
+          <Settings className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+          <span>Ajustes</span>
         </button>
 
         <div

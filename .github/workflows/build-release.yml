@@ -366,3 +366,15 @@ jobs:
         with:
           files: dist-release/*
           generate_release_notes: true
+          body: |
+            ## CipherGenX `${{ github.ref_name }}` — Synced with CipherOne `v1.6.0`
+
+            ### Multi-UI Architecture (4 Independent Layouts)
+            - **Base Original (Liquid Glass)**: 100% untouched original interface.
+            - **Bitwarden Pro**: Clean generator panel with big side-by-side **Copiar** + **Regenerar** controls.
+            - **Touch Pro (Bento XL)**: Ergonomic 54px+ buttons, 2×3 Bento Quick Presets grid, thicker 26px sliders.
+            - **Neo Studio**: Modern sleek pill controls & refined elevated cards.
+            - **New Liquid Glass Themes** (`Liquid Glass Dark` & `Liquid Glass Light`) + unified **Ajustes** modal.
+
+            ### Downloads
+            All binaries (Android `.apk`, iOS unsigned `.ipa`, Windows `.exe`, Linux `.deb`/`.AppImage`) and `SHA256SUMS.txt` are attached below.

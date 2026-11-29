@@ -10,6 +10,20 @@ export interface ThemeDefinition {
 
 export const THEMES: ThemeDefinition[] = [
   {
+    id: "liquid-dark",
+    name: "iOS Liquid Glass Dark",
+    swatch: "from-cyan-400 via-indigo-500 to-slate-900",
+    accentHex: "#22d3ee",
+    isLight: false,
+  },
+  {
+    id: "liquid-light",
+    name: "iOS Liquid Glass Light",
+    swatch: "from-sky-300 via-white to-indigo-300",
+    accentHex: "#0284c7",
+    isLight: true,
+  },
+  {
     id: "obsidian",
     name: "Obsidian Cyber",
     swatch: "from-cyan-400 to-emerald-400",
@@ -54,5 +68,5 @@ export const THEMES: ThemeDefinition[] = [
 ];
 
 export function isLightTheme(id: ThemeId): boolean {
-  return id === "ios-light" || id === "cyber-light";
+  return id === "liquid-light" || id === "ios-light" || id === "cyber-light";
 }
