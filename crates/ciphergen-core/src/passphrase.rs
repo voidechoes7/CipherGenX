@@ -52,32 +52,22 @@ pub fn es_wordlist() -> &'static [&'static str] {
         .as_slice()
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum WordlistLanguage {
     En,
+    #[default]
     Es,
 }
 
-impl Default for WordlistLanguage {
-    fn default() -> Self {
-        Self::Es
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Capitalization {
     None,
+    #[default]
     Title,
     Upper,
     RandomWord,
-}
-
-impl Default for Capitalization {
-    fn default() -> Self {
-        Self::Title
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -149,7 +149,7 @@ export function SplashScreen({
         </div>
 
         <p className="mt-6 text-[10px] text-slate-500">
-          v1.2.0 • Synced with CipherOne v1.6.0 — Private Personal Use
+          v1.2.1 • Synced with CipherOne v1.8.0 — Private Personal Use
         </p>
       </div>
     </div>

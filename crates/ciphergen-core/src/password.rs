@@ -203,9 +203,7 @@ pub fn generate_passwords<R: Csprng>(
         let value: String = chars.iter().collect();
 
         // Wipe temporary character buffer in memory.
-        for ch in &mut chars {
-            *ch = '\0';
-        }
+        chars.fill('\0');
         let mut raw_wipe = vec![0u8; chars.len()];
         raw_wipe.zeroize();
 

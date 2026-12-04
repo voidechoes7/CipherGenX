@@ -105,9 +105,14 @@ mod tests {
             values: vec![0, 1],
             cursor: 0,
         };
-        let result = rng.random_index(3).expect("rejection sampling should succeed");
+        let result = rng
+            .random_index(3)
+            .expect("rejection sampling should succeed");
         assert_eq!(result, 1);
-        assert_eq!(rng.cursor, 2, "0 should have been rejected before accepting 1");
+        assert_eq!(
+            rng.cursor, 2,
+            "0 should have been rejected before accepting 1"
+        );
     }
 
     #[test]
@@ -169,11 +174,26 @@ mod tests {
                         item.value
                     );
                 }
-                assert!(item.value.chars().any(|c| password::UPPERCASE_CHARS.contains(c)));
-                assert!(item.value.chars().any(|c| password::LOWERCASE_CHARS.contains(c)));
-                assert!(item.value.chars().any(|c| password::DIGIT_CHARS.contains(c)));
-                assert!(item.value.chars().any(|c| password::SAFE_SYMBOL_CHARS.contains(c)));
-                assert!(item.value.chars().any(|c| password::EXTENDED_SYMBOL_CHARS.contains(c)));
+                assert!(item
+                    .value
+                    .chars()
+                    .any(|c| password::UPPERCASE_CHARS.contains(c)));
+                assert!(item
+                    .value
+                    .chars()
+                    .any(|c| password::LOWERCASE_CHARS.contains(c)));
+                assert!(item
+                    .value
+                    .chars()
+                    .any(|c| password::DIGIT_CHARS.contains(c)));
+                assert!(item
+                    .value
+                    .chars()
+                    .any(|c| password::SAFE_SYMBOL_CHARS.contains(c)));
+                assert!(item
+                    .value
+                    .chars()
+                    .any(|c| password::EXTENDED_SYMBOL_CHARS.contains(c)));
 
                 if let Some(first) = item.value.chars().next() {
                     if password::UPPERCASE_CHARS.contains(first) {
@@ -193,8 +213,22 @@ mod tests {
     fn password_rejects_invalid_policies() {
         let mut rng = SystemCsprng::new();
 
-        assert!(generate_passwords(&mut rng, &PasswordConfig { length: 7, ..Default::default() }).is_err());
-        assert!(generate_passwords(&mut rng, &PasswordConfig { length: 129, ..Default::default() }).is_err());
+        assert!(generate_passwords(
+            &mut rng,
+            &PasswordConfig {
+                length: 7,
+                ..Default::default()
+            }
+        )
+        .is_err());
+        assert!(generate_passwords(
+            &mut rng,
+            &PasswordConfig {
+                length: 129,
+                ..Default::default()
+            }
+        )
+        .is_err());
         assert!(generate_passwords(
             &mut rng,
             &PasswordConfig {
@@ -237,7 +271,9 @@ mod tests {
         assert_eq!(es.len(), ES_WORDLIST_SIZE);
         let es_unique: HashSet<&str> = es.iter().copied().collect();
         assert_eq!(es_unique.len(), ES_WORDLIST_SIZE);
-        assert!(es.iter().all(|w| w.is_ascii() && w.chars().all(|c| c.is_ascii_lowercase())));
+        assert!(es
+            .iter()
+            .all(|w| w.is_ascii() && w.chars().all(|c| c.is_ascii_lowercase())));
     }
 
     #[test]
@@ -356,7 +392,11 @@ mod tests {
             assert_eq!(parts[2].len(), 4);
             assert_eq!(parts[3].len(), 4);
             assert_eq!(parts[4].len(), 12);
-            assert!(parts[2].starts_with('4'), "UUID version nibble must be 4: {}", item.value);
+            assert!(
+                parts[2].starts_with('4'),
+                "UUID version nibble must be 4: {}",
+                item.value
+            );
             let variant = parts[3].chars().next().unwrap();
             assert!(
                 matches!(variant, '8' | '9' | 'a' | 'b'),
@@ -408,7 +448,10 @@ mod tests {
         normalized_cfg.site = "github.com".to_string(); // Case/trim canonicalization
         let r2 = derive_vault_password_with_params(&normalized_cfg, 1024, 1, 1).unwrap();
 
-        assert_eq!(r1.item.value, r2.item.value, "Same canonical inputs must yield identical password");
+        assert_eq!(
+            r1.item.value, r2.item.value,
+            "Same canonical inputs must yield identical password"
+        );
         assert_eq!(r1.item.value.chars().count(), 20);
         assert_eq!(r1.item.mode, GenerationMode::VaultDerived);
         assert_eq!(r1.master_fingerprint, r2.master_fingerprint);
@@ -447,21 +490,37 @@ mod tests {
 
         // Leetspeak + year + symbol
         let p2 = analyze_custom_secret("P@ssw0rd2025!");
-        assert!(p2.entropy_bits < 35.0, "P@ssw0rd2025! got {}", p2.entropy_bits);
+        assert!(
+            p2.entropy_bits < 35.0,
+            "P@ssw0rd2025! got {}",
+            p2.entropy_bits
+        );
         assert_eq!(p2.level, SecurityLevel::Weak);
 
         // Repeated character spam
         let p3 = analyze_custom_secret("aaaaaaaaaaaa");
-        assert!(p3.entropy_bits < 15.0, "aaaaaaaaaaaa got {}", p3.entropy_bits);
+        assert!(
+            p3.entropy_bits < 15.0,
+            "aaaaaaaaaaaa got {}",
+            p3.entropy_bits
+        );
         assert_eq!(p3.level, SecurityLevel::Weak);
 
         // Keyboard walk
         let p4 = analyze_custom_secret("qwertyuiop1234");
-        assert!(p4.entropy_bits < 25.0, "qwertyuiop1234 got {}", p4.entropy_bits);
+        assert!(
+            p4.entropy_bits < 25.0,
+            "qwertyuiop1234 got {}",
+            p4.entropy_bits
+        );
 
         // Genuine high-entropy random password should NOT be penalized
         let strong = analyze_custom_secret("K9$mP2!xQ7@vL4#nR8&zW1^t");
-        assert!(strong.penalties.is_empty(), "Unexpected penalties: {:?}", strong.penalties);
+        assert!(
+            strong.penalties.is_empty(),
+            "Unexpected penalties: {:?}",
+            strong.penalties
+        );
         assert!((strong.entropy_bits - strong.theoretical_entropy_bits).abs() < 0.01);
         assert_eq!(strong.level, SecurityLevel::UltraStrong);
 
@@ -486,5 +545,15 @@ mod tests {
                 "Permutation {perm:?} occurred {count} times (expected ~2000)"
             );
         }
+    }
+
+    #[test]
+    fn vault_config_redacts_master_password_in_debug() {
+        let mut cfg = VaultConfig::default();
+        cfg.master_password = "UltraSecretMasterPassphrase99!".to_string();
+        cfg.site = "example.com".to_string();
+        let dbg = format!("{cfg:?}");
+        assert!(dbg.contains("[REDACTED]"));
+        assert!(!dbg.contains("UltraSecretMasterPassphrase99!"));
     }
 }

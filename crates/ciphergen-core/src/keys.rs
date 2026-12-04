@@ -146,17 +146,12 @@ impl Default for UuidConfig {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Bip39Language {
+    #[default]
     En,
     Es,
-}
-
-impl Default for Bip39Language {
-    fn default() -> Self {
-        Self::En
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -218,21 +213,16 @@ impl Default for Bip39Config {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum RecoveryCodeFormat {
     /// XXXX-XXXX (8 chars, 40 bits)
     Blocks4x2,
     /// XXXXX-XXXXX (10 chars, 50 bits)
+    #[default]
     Blocks5x2,
     /// XXXX-XXXX-XXXX-XXXX (16 chars, 80 bits)
     Blocks4x4,
-}
-
-impl Default for RecoveryCodeFormat {
-    fn default() -> Self {
-        Self::Blocks5x2
-    }
 }
 
 impl RecoveryCodeFormat {
@@ -489,10 +479,7 @@ pub fn generate_uuids<R: Csprng>(
 
 /// Deterministically convert raw BIP-39 entropy bytes (16, 20, 24, 28, or 32 bytes)
 /// into a standard BIP-39 mnemonic with exact SHA-256 checksum bits.
-pub fn entropy_to_bip39_mnemonic(
-    entropy: &[u8],
-    wordlist: &[&str],
-) -> Result<String, CipherError> {
+pub fn entropy_to_bip39_mnemonic(entropy: &[u8], wordlist: &[&str]) -> Result<String, CipherError> {
     let ent_bits = entropy.len() * 8;
     if !matches!(ent_bits, 128 | 160 | 192 | 224 | 256) {
         return Err(CipherError::InvalidConfig(

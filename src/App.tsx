@@ -1010,7 +1010,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-[11px]">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  CipherGenX v1.2.0 · Synced with CipherOne v1.6.0
+                  CipherGenX v1.2.1 · Synced with CipherOne v1.8.0
                 </span>
                 <span className="font-mono text-[10px] text-emerald-200/80">
                   100% Offline • Zero Telemetry

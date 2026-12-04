@@ -22,7 +22,7 @@ export function PrivacyFooter() {
         </span>
       </div>
       <div className="text-slate-500">
-        © 2026 CipherGenX v1.2.0 · Synced with CipherOne v1.6.0
+        © 2026 CipherGenX v1.2.1 · Synced with CipherOne v1.8.0
       </div>
     </footer>
   );

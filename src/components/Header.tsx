@@ -78,7 +78,7 @@ export function Header({
                 border: "1px solid var(--border-accent)",
               }}
             >
-              v1.2.0
+              v1.2.1
             </span>
           </div>
           <p className="text-xs text-slate-400">
